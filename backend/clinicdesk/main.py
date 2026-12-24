@@ -43,7 +43,7 @@ for module in (auth, clinic, doctors, public, appointments, patients, visits, bi
     app.include_router(module.router)
 
 
-@app.get("/api/health", tags=["meta"])
+@app.api_route("/api/health", methods=["GET", "HEAD"], tags=["meta"])
 def health():
     with engine.connect() as conn:
         conn.execute(text("select 1"))
