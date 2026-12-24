@@ -92,26 +92,27 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: Start the API with demo data
-        working-directory: backend
+      - name: Install the API, the web app and Chromium
         run: |
-          pip install .
-          alembic upgrade head
-          python -m clinicdesk.seed
-          nohup uvicorn clinicdesk.main:app --host 127.0.0.1 --port 8000 > api.log 2>&1 &
-      - name: Build and start the web app
-        working-directory: frontend
-        run: |
+          pip install ./backend
+          cd frontend
           npm ci
           BACKEND_URL=http://127.0.0.1:8000 npm run build
-          nohup npm start > web.log 2>&1 &
           npx playwright install --with-deps chromium
-          npx wait-on -t 60000 http://127.0.0.1:3000 http://127.0.0.1:8000/api/health
-      - name: Playwright
-        working-directory: frontend
-        env:
-          E2E_BASE_URL: http://127.0.0.1:3000
-        run: npx playwright test
+      - name: Run the app and the Playwright tests
+        run: |
+          cd backend
+          alembic upgrade head
+          python -m clinicdesk.seed
+          python -m uvicorn clinicdesk.main:app --host 127.0.0.1 --port 8000 > api.log 2>&1 &
+          cd ../frontend
+          npm start > web.log 2>&1 &
+          if ! npx --yes wait-on -t 90000 http-get://127.0.0.1:8000/api/health http-get://127.0.0.1:3000; then
+            echo "--- api.log"; cat ../backend/api.log
+            echo "--- web.log"; cat web.log
+            exit 1
+          fi
+          E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
