@@ -98,17 +98,19 @@ jobs:
           pip install .
           alembic upgrade head
           python -m clinicdesk.seed
-          nohup uvicorn clinicdesk.main:app --port 8000 > api.log 2>&1 &
+          nohup uvicorn clinicdesk.main:app --host 127.0.0.1 --port 8000 > api.log 2>&1 &
       - name: Build and start the web app
         working-directory: frontend
         run: |
           npm ci
-          BACKEND_URL=http://localhost:8000 npm run build
+          BACKEND_URL=http://127.0.0.1:8000 npm run build
           nohup npm start > web.log 2>&1 &
           npx playwright install --with-deps chromium
-          npx wait-on -t 60000 http://localhost:3000 http://localhost:8000/api/health
+          npx wait-on -t 60000 http://127.0.0.1:3000 http://127.0.0.1:8000/api/health
       - name: Playwright
         working-directory: frontend
+        env:
+          E2E_BASE_URL: http://127.0.0.1:3000
         run: npx playwright test
       - uses: actions/upload-artifact@v4
         if: failure()
