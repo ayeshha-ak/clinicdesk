@@ -142,7 +142,7 @@ def seed(db: Session, now: datetime | None = None) -> Clinic:
     owner = User(
         clinic_id=clinic.id,
         email="owner@example.com",
-        full_name="Dr. Imran Qureshi",
+        full_name="Ayesha Kanwal",
         role=Role.OWNER,
         password_hash=pw,
     )
@@ -170,7 +170,7 @@ def seed(db: Session, now: datetime | None = None) -> Clinic:
             "MBBS, FCPS (Medicine)",
             Decimal("1500"),
             "#0f766e",
-            owner,
+            None,
         ),
         (
             "Dr. Sana Malik",
