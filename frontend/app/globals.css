@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+
+  --color-brand-50: #effcf9;
+  --color-brand-100: #c9f6ec;
+  --color-brand-200: #94ecda;
+  --color-brand-300: #57dac3;
+  --color-brand-400: #29bfa9;
+  --color-brand-500: #12a38f;
+  --color-brand-600: #0c8375;
+  --color-brand-700: #0f685f;
+  --color-brand-800: #11534d;
+  --color-brand-900: #134541;
+  --color-brand-950: #042927;
+
+  --color-coral-400: #ff8a6b;
+  --color-coral-500: #f76b4a;
+
+  --color-ink: #0f1b1a;
+  --color-paper: #f7f6f2;
+
+  --radius-xl: 0.9rem;
+  --shadow-soft: 0 1px 2px rgb(15 27 26 / 0.04), 0 8px 24px -12px rgb(15 27 26 / 0.12);
+}
+
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-paper text-ink antialiased dark:bg-[#0b1312] dark:text-slate-100;
+  font-feature-settings: "cv11", "ss01";
+}
+
+::selection {
+  @apply bg-brand-200 text-brand-950;
+}
+
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-brand-500;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 50;
+}
+
+@layer components {
+/* Subtle dotted texture used on the landing hero and empty states. */
+.dots {
+  background-image: radial-gradient(rgb(15 104 95 / 0.13) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.card {
+  @apply rounded-xl border border-black/5 bg-white shadow-soft dark:border-white/10 dark:bg-white/[0.04];
+}
+
+.input {
+  @apply w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm text-ink placeholder:text-slate-400
+    transition focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15
+    disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/15 dark:bg-white/5 dark:text-slate-100;
+}
+
+.label {
+  @apply mb-1.5 block text-xs font-semibold tracking-wide text-slate-600 uppercase dark:text-slate-400;
+}
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
