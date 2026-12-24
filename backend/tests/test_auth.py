@@ -149,6 +149,8 @@ def test_health_and_security_headers():
     assert response.json()["status"] == "ok"
     assert response.headers["x-frame-options"] == "DENY"
     assert response.headers["cache-control"] == "no-store"
+    # Load balancers and uptime checks often probe with HEAD.
+    assert make_client().head("/api/health").status_code == 200
 
 
 def test_register_rejects_unknown_timezone():
