@@ -1,0 +1,54 @@
+# Full stack: PostgreSQL, the API, the reminder worker and the web app.
+#   docker compose up --build
+#   docker compose run --rm api python -m clinicdesk.seed   # optional demo data
+# Then open http://localhost:3000
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: clinicdesk
+      POSTGRES_PASSWORD: clinicdesk
+      POSTGRES_DB: clinicdesk
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clinicdesk"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment: &api-env
+      CLINICDESK_DATABASE_URL: postgresql+psycopg://clinicdesk:clinicdesk@db:5432/clinicdesk
+      CLINICDESK_SECRET_KEY: ${CLINICDESK_SECRET_KEY:-local-compose-secret-change-me-0123456789}
+      CLINICDESK_PUBLIC_APP_URL: http://localhost:3000
+      CLINICDESK_EMAIL_BACKEND: console
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 5s
+      retries: 20
+
+  worker:
+    build: ./backend
+    command: ["python", "-m", "clinicdesk.worker"]
+    environment: *api-env
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://api:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:
